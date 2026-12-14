@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITM Academic Portal & Smart Study Planner</title>
+    <!-- Tailwind CSS CDN for rapid, responsive, utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for crisp academic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Tailwind Configuration for Deep Cobalt Blue Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cobalt: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            200: '#BFDBFE',
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                            800: '#1E40AF',
+                            900: '#1E3A8A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-cobalt-600 selection:text-white">
+
+    <!-- Toast Notification Container (Replaces native alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Application Shell: Responsive Flexbox/Grid Layout -->
+    <div class="min-h-screen flex flex-col md:flex-row">
+
+        <!-- Sidebar Navigation (Desktop) & Top Bar (Mobile) -->
+        <aside class="bg-cobalt-900 text-white w-full md:w-64 lg:w-72 flex-shrink-0 flex flex-col justify-between shadow-xl z-20">
+            <div>
+                <!-- Brand / Student Portal Header -->
+                <div class="p-6 border-b border-cobalt-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-cobalt-600 flex items-center justify-center shadow-inner border border-cobalt-500">
+                            <!-- Academic Cap SVG Icon -->
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg tracking-tight leading-tight">BITM Portal</h1>
+                            <p class="text-xs text-cobalt-200 font-medium">Smart Study Planner</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Menu Toggle Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-cobalt-200 hover:bg-cobalt-800 hover:text-white focus:outline-none" aria-label="Toggle Menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav id="sidebar-nav" class="hidden md:flex flex-col p-4 space-y-1.5">
+                    <button data-tab="dashboard" class="nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-cobalt-600 text-white shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        Overview Dashboard
+                    </button>
+
+                    <button data-tab="gpa" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-cobalt-100 hover:bg-cobalt-800/70 hover:text-white transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        GPA & Grade Calculator
+                    </button>
+
+                    <button data-tab="tasks" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-cobalt-100 hover:bg-cobalt-800/70 hover:text-white transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                        </svg>
+                        Assignment Tracker
+                    </button>
+
+                    <button data-tab="pomodoro" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-cobalt-100 hover:bg-cobalt-800/70 hover:text-white transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Pomodoro Focus Timer
+                    </button>
+
+                    <button data-tab="notes" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-cobalt-100 hover:bg-cobalt-800/70 hover:text-white transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        Course Notes Vault
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Academic Profile Summary Footer in Sidebar -->
+            <div class="hidden md:block p-5 border-t border-cobalt-800 bg-cobalt-950/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-cobalt-700 flex items-center justify-center font-bold text-sm text-white">
+                        IT
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-white truncate">B.Sc. IT Management</p>
+                        <p class="text-xs text-cobalt-200 truncate">Academic Year 2026</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            
+            <!-- Top Contextual Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sticky top-0 z-10">
+                <div>
+                    <h2 id="page-title" class="text-xl font-bold text-slate-900">Academic Overview</h2>
+                    <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Track your BITM semester metrics, deadlines, and deep focus sessions.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="current-date-badge" class="text-xs font-medium bg-cobalt-50 text-cobalt-800 px-3 py-1.5 rounded-lg border border-cobalt-100">
+                        Loading Date...
+                    </span>
+                    <button id="reset-demo-btn" class="text-xs font-medium text-slate-500 hover:text-cobalt-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors" title="Restore Default BITM Sample Data">
+                        Reset Sample Data
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <div class="p-6 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ========================================== -->
+                <!-- 1. OVERVIEW DASHBOARD SECTION              -->
+                <!-- ========================================== -->
+                <section id="view-dashboard" class="view-section space-y-6">
+                    <!-- KPI Summary Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- KPI 1: Current SGPA -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Current SGPA</span>
+                                <span class="p-2 bg-cobalt-50 text-cobalt-600 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="dash-sgpa" class="text-3xl font-bold text-cobalt-900">0.00</span>
+                                <span class="text-xs font-medium text-slate-500">/ 4.00</span>
+                            </div>
+                            <p id="dash-credits" class="text-xs text-slate-500 mt-1">0 Total Credit Hours</p>
+                        </div>
+
+                        <!-- KPI 2: Pending Assignments -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Tasks</span>
+                                <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="dash-pending-tasks" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-slate-500">active</span>
+                            </div>
+                            <p id="dash-high-priority" class="text-xs text-rose-600 font-medium mt-1">0 High Priority</p>
+                        </div>
+
+                        <!-- KPI 3: Focus Sessions -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Focus Sessions</span>
+                                <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="dash-sessions" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-slate-500">completed</span>
+                            </div>
+                            <p id="dash-focus-mins" class="text-xs text-slate-500 mt-1">0 mins deep work</p>
+                        </div>
+
+                        <!-- KPI 4: Course Notes -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Vault Snippets</span>
+                                <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="dash-notes-count" class="text-3xl font-bold text-slate-900">0</span>
+                                <span class="text-xs font-medium text-slate-500">saved notes</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Stored locally in browser</p>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Two-Column Quick Preview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Upcoming Deadlines Preview -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-slate-900">Upcoming Deadlines</h3>
+                                    <button onclick="switchTab('tasks')" class="text-xs font-semibold text-cobalt-600 hover:text-cobalt-800">View All &rarr;</button>
+                                </div>
+                                <div id="dash-task-preview" class="space-y-3">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Course Snippets Preview -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-slate-900">Recent Study Snippets</h3>
+                                    <button onclick="switchTab('notes')" class="text-xs font-semibold text-cobalt-600 hover:text-cobalt-800">Open Vault &rarr;</button>
+                                </div>
+                                <div id="dash-notes-preview" class="space-y-3">
+                                    <!-- Populated dynamically via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- 2. INTERACTIVE GPA & GRADE CALCULATOR      -->
+                <!-- ========================================== -->
+                <section id="view-gpa" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Course Entry & List Panel (2 cols on lg) -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                                <div>
+                                    <h3 class="font-bold text-lg text-slate-900">Semester Coursework</h3>
+                                    <p class="text-xs text-slate-500">Add your BITM modules, credit hours, and expected grades.</p>
+                                </div>
+                                <button id="add-course-btn" class="inline-flex items-center justify-center gap-1.5 bg-cobalt-600 hover:bg-cobalt-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                                    Add Course
+                                </button>
+                            </div>
+
+                            <!-- Course Table Header (Hidden on small mobile) -->
+                            <div class="hidden sm:grid sm:grid-cols-12 gap-3 text-xs font-semibold text-slate-400 uppercase tracking-wider py-3 px-2 border-b border-slate-100">
+                                <div class="col-span-6">Course Title / Code</div>
+                                <div class="col-span-2 text-center">Credits</div>
+                                <div class="col-span-3 text-center">Grade</div>
+                                <div class="col-span-1 text-right">Action</div>
+                            </div>
+
+                            <!-- Dynamic Course Rows Container -->
+                            <div id="gpa-course-list" class="divide-y divide-slate-100 mt-1">
+                                <!-- Rendered via JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Live SGPA Result Card (1 col on lg) -->
+                        <div class="bg-cobalt-900 text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-cobalt-800 text-cobalt-200 px-3 py-1 rounded-full">
+                                    Real-Time Calculation
+                                </span>
+                                <h3 class="text-lg font-bold mt-4">Semester GPA (SGPA)</h3>
+                                <p class="text-xs text-cobalt-200 mt-1">Weighted by credit hours on a standard 4.00 academic scale.</p>
+
+                                <div class="my-8 p-6 bg-cobalt-950/50 rounded-2xl border border-cobalt-800 text-center">
+                                    <div id="gpa-score-display" class="text-5xl font-extrabold tracking-tight text-white">0.00</div>
+                                    <div id="gpa-standing-badge" class="mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-cobalt-600 text-white">
+                                        Add courses to calculate
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2.5 text-sm border-t border-cobalt-800 pt-4">
+                                    <div class="flex justify-between text-cobalt-200">
+                                        <span>Total Courses:</span>
+                                        <span id="gpa-total-courses" class="font-semibold text-white">0</span>
+                                    </div>
+                                    <div class="flex justify-between text-cobalt-200">
+                                        <span>Total Credit Hours:</span>
+                                        <span id="gpa-total-credits" class="font-semibold text-white">0</span>
+                                    </div>
+                                    <div class="flex justify-between text-cobalt-200">
+                                        <span>Total Quality Points:</span>
+                                        <span id="gpa-total-points" class="font-semibold text-white">0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grade Scale Reference Legend -->
+                            <div class="mt-6 pt-4 border-t border-cobalt-800 text-xs text-cobalt-200">
+                                <p class="font-semibold text-white mb-1.5">Grade Point Scale:</p>
+                                <div class="grid grid-cols-4 gap-1 text-center bg-cobalt-950/40 p-2 rounded-xl">
+                                    <div>A: 4.0</div>
+                                    <div>A-: 3.7</div>
+                                    <div>B+: 3.3</div>
+                                    <div>B: 3.0</div>
+                                    <div>B-: 2.7</div>
+                                    <div>C+: 2.3</div>
+                                    <div>C: 2.0</div>
+                                    <div>D/F: 1/0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- 3. TASK & ASSIGNMENT TRACKER               -->
+                <!-- ========================================== -->
+                <section id="view-tasks" class="view-section hidden space-y-6">
+                    <!-- Add New Assignment Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-bold text-slate-900 mb-4">Add New Assignment or Exam</h3>
+                        <form id="task-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                            <div class="lg:col-span-5">
+                                <label class="sr-only" for="task-title">Assignment Title</label>
+                                <input type="text" id="task-title" required placeholder="e.g., Database Normalization ER Diagram" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white transition-all">
+                            </div>
+                            <div class="lg:col-span-3">
+                                <label class="sr-only" for="task-course">Course Code</label>
+                                <input type="text" id="task-course" required placeholder="Course (e.g., ITM-302)" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white transition-all">
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label class="sr-only" for="task-priority">Priority</label>
+                                <select id="task-priority" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white transition-all">
+                                    <option value="High">High Priority</option>
+                                    <option value="Medium" selected>Medium Priority</option>
+                                    <option value="Low">Low Priority</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2 flex gap-2">
+                                <input type="date" id="task-due" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white transition-all">
+                            </div>
+                            <div class="sm:col-span-2 lg:col-span-12 flex justify-end mt-1">
+                                <button type="submit" class="w-full sm:w-auto bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition-colors shadow-sm">
+                                    + Add Assignment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Task Filtering & List Panel -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                            <!-- Filter Pills -->
+                            <div class="flex flex-wrap gap-2" id="task-filters">
+                                <button data-filter="all" class="task-filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cobalt-600 text-white">All Tasks</button>
+                                <button data-filter="pending" class="task-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Pending</button>
+                                <button data-filter="completed" class="task-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Completed</button>
+                                <button data-filter="High" class="task-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">High Priority</button>
+                            </div>
+                            <span id="task-count-label" class="text-xs font-medium text-slate-500">Showing 0 tasks</span>
+                        </div>
+
+                        <!-- Dynamic Task List -->
+                        <div id="task-list-container" class="divide-y divide-slate-100 mt-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- 4. POMODORO FOCUS TIMER                    -->
+                <!-- ========================================== -->
+                <section id="view-pomodoro" class="view-section hidden">
+                    <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 text-center">
+                        
+                        <!-- Mode Switcher Tabs -->
+                        <div class="inline-flex p-1 bg-slate-100 rounded-xl mb-8">
+                            <button id="pomo-mode-work" class="px-5 py-2 rounded-lg text-xs font-bold bg-cobalt-600 text-white shadow-sm transition-all">
+                                Focus Session
+                            </button>
+                            <button id="pomo-mode-break" class="px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                                Short Break
+                            </button>
+                        </div>
+
+                        <!-- Circular Visual Timer Display -->
+                        <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <!-- Background Track -->
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#E2E8F0" stroke-width="6"></circle>
+                                <!-- Dynamic Progress Ring -->
+                                <circle id="pomo-progress-ring" cx="50" cy="50" r="45" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="0" class="transition-all duration-500"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="pomo-time-display" class="text-5xl font-extrabold text-slate-900 tracking-tight font-mono">25:00</span>
+                                <span id="pomo-status-label" class="text-xs font-semibold uppercase tracking-widest text-cobalt-600 mt-2">Ready to Focus</span>
+                            </div>
+                        </div>
+
+                        <!-- Primary Timer Controls -->
+                        <div class="flex items-center justify-center gap-3 mt-8">
+                            <button id="pomo-start-btn" class="px-7 py-3 bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+                                Start Timer
+                            </button>
+                            <button id="pomo-pause-btn" class="hidden px-7 py-3 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl shadow-sm transition-colors">
+                                Pause
+                            </button>
+                            <button id="pomo-reset-btn" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition-colors">
+                                Reset
+                            </button>
+                        </div>
+
+                        <!-- Custom Session Settings & Counter -->
+                        <div class="mt-10 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                                <label for="custom-work-mins" class="block text-xs font-medium text-slate-500 mb-1">Focus Length (min)</label>
+                                <input type="number" id="custom-work-mins" min="1" max="90" value="25" class="w-20 text-center font-bold text-slate-900 bg-white border border-slate-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt-600">
+                            </div>
+
+                            <div class="bg-cobalt-50 p-3 rounded-xl border border-cobalt-100">
+                                <span class="block text-xs font-medium text-cobalt-700 mb-1">Completed Sessions</span>
+                                <span id="pomo-session-count" class="text-2xl font-extrabold text-cobalt-900">0</span>
+                            </div>
+
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                                <label for="custom-break-mins" class="block text-xs font-medium text-slate-500 mb-1">Break Length (min)</label>
+                                <input type="number" id="custom-break-mins" min="1" max="30" value="5" class="w-20 text-center font-bold text-slate-900 bg-white border border-slate-200 rounded-lg py-1 text-sm focus:outline-none focus:ring-2 focus:ring-cobalt-600">
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- 5. QUICK COURSE NOTES / SNIPPET VAULT      -->
+                <!-- ========================================== -->
+                <section id="view-notes" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Create New Note / Snippet Form -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 h-fit">
+                            <h3 class="font-bold text-slate-900 mb-4">Save Study Snippet</h3>
+                            <form id="note-form" class="space-y-3">
+                                <div>
+                                    <label for="note-title" class="block text-xs font-semibold text-slate-600 mb-1">Topic / Title</label>
+                                    <input type="text" id="note-title" required placeholder="e.g., SQL JOIN Types Cheat Sheet" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label for="note-tag" class="block text-xs font-semibold text-slate-600 mb-1">Subject / Tag</label>
+                                    <input type="text" id="note-tag" required placeholder="e.g., DBMS, Networking, ERP" class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white">
+                                </div>
+                                <div>
+                                    <label for="note-content" class="block text-xs font-semibold text-slate-600 mb-1">Notes or Code Snippet</label>
+                                    <textarea id="note-content" rows="5" required placeholder="Write key definitions, formulas, or SQL/JS snippets..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cobalt-600 focus:bg-white font-mono"></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold py-2.5 rounded-xl transition-colors shadow-sm">
+                                    Save to Vault
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Searchable Notes Grid (2 cols on lg) -->
+                        <div class="lg:col-span-2 space-y-4">
+                            <!-- Search Bar -->
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+                                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" id="note-search-input" placeholder="Search notes by keyword, course tag, or content..." class="w-full text-sm focus:outline-none text-slate-800 placeholder-slate-400">
+                            </div>
+
+                            <!-- Notes Cards Container -->
+                            <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Rendered dynamically via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION JAVASCRIPT ARCHITECTURE (Modular, Commented, Clean ES6+)  -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * BITM Student Academic & Resource Portal
+         * Architecture Overview:
+         * 1. STATE & STORAGE: Centralized state object synced with browser localStorage.
+         * 2. NAVIGATION: Tab-based SPA routing without page reloads.
+         * 3. MODULE 1 (GPA): Weighted SGPA calculation algorithm (4.0 scale).
+         * 4. MODULE 2 (TASKS): CRUD assignment tracker with priority & status filters.
+         * 5. MODULE 3 (POMODORO): Interval-based countdown timer + Web Audio API chime.
+         * 6. MODULE 4 (NOTES): Searchable course snippet vault with clipboard copy.
+         */
+
+        // --- 1. DEFAULT BITM SAMPLE DATA (For immediate academic presentation) ---
+        const DEFAULT_DATA = {
+            courses: [
+                { id: 'c1', name: 'ITM-301: Database Management Systems', credits: 3, grade: 'A' },
+                { id: 'c2', name: 'ITM-302: Web Technologies & UI/UX', credits: 3, grade: 'A-' },
+                { id: 'c3', name: 'ITM-303: Management Information Systems', credits: 3, grade: 'B+' },
+                { id: 'c4', name: 'ITM-304: Data Communications & Networks', credits: 3, grade: 'A' },
+                { id: 'c5', name: 'MGT-205: Organizational Behavior', credits: 3, grade: 'B+' }
+            ],
+            tasks: [
+                { id: 't1', title: 'Submit Normalized ER Diagram (3NF)', course: 'ITM-301', priority: 'High', due: '2026-12-18', completed: false },
+                { id: 't2', title: 'Build Responsive Study Planner Project', course: 'ITM-302', priority: 'High', due: '2026-12-20', completed: false },
+                { id: 't3', title: 'Case Study: ERP Implementation Failures', course: 'ITM-303', priority: 'Medium', due: '2026-12-22', completed: false },
+                { id: 't4', title: 'Subnetting & IPv4 Addressing Lab Sheet', course: 'ITM-304', priority: 'Low', due: '2026-12-12', completed: true }
+            ],
+            notes: [
+                {
+                    id: 'n1',
+                    title: 'SQL INNER vs LEFT JOIN',
+                    tag: 'DBMS',
+                    content: 'SELECT s.name, c.title\nFROM students s\nLEFT JOIN courses c ON s.id = c.student_id;\n-- Returns all students even without enrolled courses.',
+                    date: 'Dec 10, 2026'
+                },
+                {
+                    id: 'n2',
+                    title: 'OSI Model 7 Layers Mnemonic',
+                    tag: 'Networking',
+                    content: '7. Application\n6. Presentation\n5. Session\n4. Transport (TCP/UDP)\n3. Network (IP)\n2. Data Link (MAC)\n1. Physical',
+                    date: 'Dec 12, 2026'
+                }
+            ],
+            pomodoroSessions: 2
+        };
+
+        // Grade Point Mapping Table (Standard 4.0 University Scale)
+        const GRADE_POINTS = {
+            'A': 4.0,
+            'A-': 3.7,
+            'B+': 3.3,
+            'B': 3.0,
+            'B-': 2.7,
+            'C+': 2.3,
+            'C': 2.0,
+            'D': 1.0,
+            'F': 0.0
+        };
+
+        // --- 2. APPLICATION STATE MANAGEMENT ---
+        let appState = {
+            courses: [],
+            tasks: [],
+            notes: [],
+            pomodoroSessions: 0,
+            currentTaskFilter: 'all',
+            noteSearchQuery: ''
+        };
+
+        /**
+         * Load state from localStorage safely with try/catch fallback
+         */
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('bitm_portal_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.courses = Array.isArray(parsed.courses) ? parsed.courses : [...DEFAULT_DATA.courses];
+                    appState.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [...DEFAULT_DATA.tasks];
+                    appState.notes = Array.isArray(parsed.notes) ? parsed.notes : [...DEFAULT_DATA.notes];
+                    appState.pomodoroSessions = typeof parsed.pomodoroSessions === 'number' ? parsed.pomodoroSessions : DEFAULT_DATA.pomodoroSessions;
+                } else {
+                    resetToDefaultData(false);
+                }
+            } catch (error) {
+                console.error('Error loading state from localStorage:', error);
+                resetToDefaultData(false);
+            }
+        }
+
+        /**
+         * Persist current state to localStorage
+         */
+        function saveState() {
+            try {
+                const payload = {
+                    courses: appState.courses,
+                    tasks: appState.tasks,
+                    notes: appState.notes,
+                    pomodoroSessions: appState.pomodoroSessions
+                };
+                localStorage.setItem('bitm_portal_state_v1', JSON.stringify(payload));
+                updateDashboardMetrics();
+            } catch (error) {
+                console.error('Error saving state:', error);
+                showToast('Storage quota exceeded or unavailable.', 'error');
+            }
+        }
+
+        /**
+         * Reset workspace to clean BITM sample records
+         */
+        function resetToDefaultData(notify = true) {
+            appState.courses = JSON.parse(JSON.stringify(DEFAULT_DATA.courses));
+            appState.tasks = JSON.parse(JSON.stringify(DEFAULT_DATA.tasks));
+            appState.notes = JSON.parse(JSON.stringify(DEFAULT_DATA.notes));
+            appState.pomodoroSessions = DEFAULT_DATA.pomodoroSessions;
+            saveState();
+            renderAll();
+            if (notify) showToast('Sample BITM academic data restored.');
+        }
+
+        // --- 3. UI HELPERS & TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-cobalt-900';
+            toast.className = `${bgClass} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-cobalt-400"></span>
+                <span>${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /**
+         * Prevent XSS injection when rendering user-entered strings
+         */
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // --- 4. NAVIGATION & TAB ROUTING ---
+        const PAGE_META = {
+            dashboard: { title: 'Academic Overview', subtitle: 'Track your BITM semester metrics, deadlines, and deep focus sessions.' },
+            gpa: { title: 'GPA & Grade Calculator', subtitle: 'Simulate semester grades and calculate weighted SGPA on a 4.00 scale.' },
+            tasks: { title: 'Assignment & Exam Tracker', subtitle: 'Organize coursework deadlines by priority and completion status.' },
+            pomodoro: { title: 'Pomodoro Focus Timer', subtitle: 'Boost study retention with structured work and rest intervals.' },
+            notes: { title: 'Quick Course Notes Vault', subtitle: 'Store and search formulas, definitions, and code snippets.' }
+        };
+
+        function switchTab(tabId) {
+            // Update active navigation button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-cobalt-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-cobalt-100', 'hover:bg-cobalt-800/70');
+                } else {
+                    btn.classList.remove('bg-cobalt-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-cobalt-100', 'hover:bg-cobalt-800/70');
+                }
+            });
+
+            // Show target view section and hide others
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.classList.toggle('hidden', section.id !== `view-${tabId}`);
+            });
+
+            // Update contextual header text
+            if (PAGE_META[tabId]) {
+                document.getElementById('page-title').textContent = PAGE_META[tabId].title;
+                document.getElementById('page-subtitle').textContent = PAGE_META[tabId].subtitle;
+            }
+
+            // Close mobile nav drawer if open
+            const nav = document.getElementById('sidebar-nav');
+            if (window.innerWidth < 768 && !nav.classList.contains('hidden')) {
+                nav.classList.add('hidden');
+            }
+        }
+
+        // --- 5. MODULE 1: INTERACTIVE GPA & GRADE CALCULATOR ---
+        function calculateSGPA() {
+            let totalCredits = 0;
+            let totalPoints = 0;
+
+            appState.courses.forEach(course => {
+                const credits = parseFloat(course.credits) || 0;
+                const gradePoint = GRADE_POINTS[course.grade] !== undefined ? GRADE_POINTS[course.grade] : 0;
+                if (credits > 0) {
+                    totalCredits += credits;
+                    totalPoints += credits * gradePoint;
+                }
+            });
+
+            const sgpa = totalCredits > 0 ? (totalPoints / totalCredits) : 0;
+            return {
+                sgpa: sgpa.toFixed(2),
+                totalCredits,
+                totalPoints: totalPoints.toFixed(2),
+                courseCount: appState.courses.length
+            };
+        }
+
+        function renderGPACalculator() {
+            const listContainer = document.getElementById('gpa-course-list');
+            listContainer.innerHTML = '';
+
+            if (appState.courses.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="py-10 text-center text-sm text-slate-400">
+                        No courses added yet. Click "+ Add Course" to begin calculating your SGPA.
+                    </div>
+                `;
+            } else {
+                appState.courses.forEach((course) => {
+                    const row = document.createElement('div');
+                    row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-3 items-center py-3 px-2 hover:bg-slate-50/80 rounded-xl transition-colors';
+
+                    // Generate <option> tags for grades A through F
+                    const gradeOptions = Object.keys(GRADE_POINTS).map(g =>
+                        `<option value="${g}" ${course.grade === g ? 'selected' : ''}>${g} (${GRADE_POINTS[g].toFixed(1)})</option>`
+                    ).join('');
+
+                    row.innerHTML = `
+                        <div class="sm:col-span-6">
+                            <input type="text" value="${escapeHTML(course.name)}" data-id="${course.id}" data-field="name"
+                                placeholder="Course Name"
+                                class="gpa-input w-full px-3 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-cobalt-600">
+                        </div>
+                        <div class="sm:col-span-2 flex items-center justify-between sm:justify-center gap-2">
+                            <span class="sm:hidden text-xs text-slate-500">Credits:</span>
+                            <input type="number" min="1" max="6" step="1" value="${course.credits}" data-id="${course.id}" data-field="credits"
+                                class="gpa-input w-20 sm:w-full text-center px-2 py-2 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-cobalt-600">
+                        </div>
+                        <div class="sm:col-span-3 flex items-center justify-between sm:justify-center gap-2">
+                            <span class="sm:hidden text-xs text-slate-500">Grade:</span>
+                            <select data-id="${course.id}" data-field="grade"
+                                class="gpa-input w-32 sm:w-full px-2.5 py-2 text-sm font-semibold text-cobalt-900 bg-cobalt-50/60 border border-cobalt-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-cobalt-600">
+                                ${gradeOptions}
+                            </select>
+                        </div>
+                        <div class="sm:col-span-1 flex justify-end">
+                            <button onclick="removeCourse('${course.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Remove Course">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    listContainer.appendChild(row);
+                });
+            }
+
+            updateGPASummaryCard();
+        }
+
+        function updateGPASummaryCard() {
+            const stats = calculateSGPA();
+            document.getElementById('gpa-score-display').textContent = stats.sgpa;
+            document.getElementById('gpa-total-courses').textContent = stats.courseCount;
+            document.getElementById('gpa-total-credits').textContent = stats.totalCredits;
+            document.getElementById('gpa-total-points').textContent = stats.totalPoints;
+
+            // Academic standing badge logic
+            const badge = document.getElementById('gpa-standing-badge');
+            const numeric = parseFloat(stats.sgpa);
+            if (stats.totalCredits === 0) {
+                badge.textContent = 'No Credits Entered';
+                badge.className = 'mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-cobalt-800 text-cobalt-200';
+            } else if (numeric >= 3.7) {
+                badge.textContent = "Dean's Honors List";
+                badge.className = 'mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500 text-white';
+            } else if (numeric >= 3.0) {
+                badge.textContent = 'First Division Standing';
+                badge.className = 'mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-cobalt-500 text-white';
+            } else if (numeric >= 2.0) {
+                badge.textContent = 'Good Academic Standing';
+                badge.className = 'mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-amber-500 text-white';
+            } else {
+                badge.textContent = 'Academic Probation Warning';
+                badge.className = 'mt-2 inline-block text-xs font-semibold px-3 py-1 rounded-full bg-rose-500 text-white';
+            }
+        }
+
+        function addCourse() {
+            const newCourse = {
+                id: 'c_' + Date.now(),
+                name: `ITM-${300 + appState.courses.length + 1}: Elective Course`,
+                credits: 3,
+                grade: 'A'
+            };
+            appState.courses.push(newCourse);
+            saveState();
+            renderGPACalculator();
+        }
+
+        function removeCourse(id) {
+            appState.courses = appState.courses.filter(c => c.id !== id);
+            saveState();
+            renderGPACalculator();
+            showToast('Course removed from GPA calculation.');
+        }
+
+        // --- 6. MODULE 2: TASK & ASSIGNMENT TRACKER ---
+        function getPriorityBadgeHTML(priority) {
+            const styles = {
+                High: 'bg-rose-50 text-rose-700 border-rose-200',
+                Medium: 'bg-amber-50 text-amber-700 border-amber-200',
+                Low: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+            const cls = styles[priority] || styles.Medium;
+            return `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${cls}">${escapeHTML(priority)}</span>`;
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-list-container');
+            const filter = appState.currentTaskFilter;
+
+            const filtered = appState.tasks.filter(task => {
+                if (filter === 'pending') return !task.completed;
+                if (filter === 'completed') return task.completed;
+                if (filter === 'High') return task.priority === 'High';
+                return true;
+            });
+
+            document.getElementById('task-count-label').textContent = `Showing ${filtered.length} of ${appState.tasks.length} tasks`;
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-sm text-slate-400">
+                        No assignments match this filter.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(task => {
+                const item = document.createElement('div');
+                item.className = 'py-3.5 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 rounded-xl transition-colors';
+                item.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskComplete('${task.id}')"
+                            class="mt-1 w-4 h-4 rounded text-cobalt-600 focus:ring-cobalt-500 border-slate-300 cursor-pointer">
+                        <div>
+                            <p class="text-sm font-semibold ${task.completed ? 'line-through text-slate-400' : 'text-slate-900'}">
+                                ${escapeHTML(task.title)}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="text-xs font-medium text-cobalt-700 bg-cobalt-50 px-2 py-0.5 rounded-md">${escapeHTML(task.course)}</span>
+                                <span class="text-xs text-slate-500">Due: ${escapeHTML(task.due)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-end gap-3 pl-7 sm:pl-0">
+                        ${getPriorityBadgeHTML(task.priority)}
+                        <button onclick="deleteTask('${task.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Delete Task">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function toggleTaskComplete(id) {
+            const task = appState.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveState();
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            appState.tasks = appState.tasks.filter(t => t.id !== id);
+            saveState();
+            renderTasks();
+            showToast('Assignment deleted.');
+        }
+
+        // --- 7. MODULE 3: POMODORO FOCUS TIMER ---
+        let pomoState = {
+            mode: 'work', // 'work' | 'break'
+            totalSeconds: 25 * 60,
+            remainingSeconds: 25 * 60,
+            intervalId: null,
+            isRunning: false
+        };
+
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 45; // r=45 -> ~282.74
+
+        function updatePomodoroDisplay() {
+            const mins = Math.floor(pomoState.remainingSeconds / 60);
+            const secs = pomoState.remainingSeconds % 60;
+            document.getElementById('pomo-time-display').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            // Update SVG circle progress stroke
+            const progressRatio = pomoState.remainingSeconds / pomoState.totalSeconds;
+            const offset = RING_CIRCUMFERENCE * (1 - progressRatio);
+            const ring = document.getElementById('pomo-progress-ring');
+            ring.style.strokeDashoffset = offset;
+            ring.style.stroke = pomoState.mode === 'work' ? '#2563EB' : '#10B981';
+
+            document.getElementById('pomo-session-count').textContent = appState.pomodoroSessions;
+        }
+
+        function switchPomodoroMode(mode) {
+            pausePomodoro();
+            pomoState.mode = mode;
+            const workInput = parseInt(document.getElementById('custom-work-mins').value, 10) || 25;
+            const breakInput = parseInt(document.getElementById('custom-break-mins').value, 10) || 5;
+
+            pomoState.totalSeconds = (mode === 'work' ? workInput : breakInput) * 60;
+            pomoState.remainingSeconds = pomoState.totalSeconds;
+
+            // Update Tab UI
+            const workBtn = document.getElementById('pomo-mode-work');
+            const breakBtn = document.getElementById('pomo-mode-break');
+            const statusLabel = document.getElementById('pomo-status-label');
+
+            if (mode === 'work') {
+                workBtn.className = 'px-5 py-2 rounded-lg text-xs font-bold bg-cobalt-600 text-white shadow-sm transition-all';
+                breakBtn.className = 'px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+                statusLabel.textContent = 'Ready to Focus';
+                statusLabel.className = 'text-xs font-semibold uppercase tracking-widest text-cobalt-600 mt-2';
+            } else {
+                breakBtn.className = 'px-5 py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all';
+                workBtn.className = 'px-5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all';
+                statusLabel.textContent = 'Short Break';
+                statusLabel.className = 'text-xs font-semibold uppercase tracking-widest text-emerald-600 mt-2';
+            }
+
+            updatePomodoroDisplay();
+        }
+
+        function startPomodoro() {
+            if (pomoState.isRunning) return;
+            pomoState.isRunning = true;
+
+            document.getElementById('pomo-start-btn').classList.add('hidden');
+            document.getElementById('pomo-pause-btn').classList.remove('hidden');
+            document.getElementById('pomo-status-label').textContent =
+                pomoState.mode === 'work' ? 'Deep Focus Active' : 'Resting...';
+
+            pomoState.intervalId = setInterval(() => {
+                if (pomoState.remainingSeconds > 0) {
+                    pomoState.remainingSeconds--;
+                    updatePomodoroDisplay();
+                } else {
+                    completePomodoroCycle();
+                }
+            }, 1000);
+        }
+
+        function pausePomodoro() {
+            pomoState.isRunning = false;
+            clearInterval(pomoState.intervalId);
+            document.getElementById('pomo-start-btn').classList.remove('hidden');
+            document.getElementById('pomo-pause-btn').classList.add('hidden');
+            document.getElementById('pomo-status-label').textContent = 'Paused';
+        }
+
+        function resetPomodoro() {
+            switchPomodoroMode(pomoState.mode);
+        }
+
+        function completePomodoroCycle() {
+            pausePomodoro();
+            playCompletionChime();
+
+            if (pomoState.mode === 'work') {
+                appState.pomodoroSessions += 1;
+                saveState();
+                showToast('Focus session complete! Time for a short break.');
+                switchPomodoroMode('break');
+            } else {
+                showToast('Break finished! Ready for next study block.');
+                switchPomodoroMode('work');
+            }
+        }
+
+        /**
+         * Synthesize a gentle chime using Web Audio API (No external audio files needed)
+         */
+        function playCompletionChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5 note
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3); // A5 note
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (e) {
+                // Audio context blocked or unsupported; fail silently
+            }
+        }
+
+        // --- 8. MODULE 4: QUICK COURSE NOTES / SNIPPET VAULT ---
+        function renderNotes() {
+            const grid = document.getElementById('notes-grid');
+            const query = appState.noteSearchQuery.toLowerCase().trim();
+
+            const filteredNotes = appState.notes.filter(note =>
+                note.title.toLowerCase().includes(query) ||
+                note.tag.toLowerCase().includes(query) ||
+                note.content.toLowerCase().includes(query)
+            );
+
+            grid.innerHTML = '';
+
+            if (filteredNotes.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">
+                        No study snippets found matching your search.
+                    </div>
+                `;
+                return;
+            }
+
+            filteredNotes.forEach(note => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between hover:border-cobalt-300 transition-colors';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold bg-cobalt-50 text-cobalt-700 px-2.5 py-0.5 rounded-md border border-cobalt-100">
+                                ${escapeHTML(note.tag)}
+                            </span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="copyNoteContent('${note.id}')" class="p-1.5 text-slate-400 hover:text-cobalt-600 rounded-lg hover:bg-cobalt-50 transition-colors" title="Copy Snippet">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                </button>
+                                <button onclick="deleteNote('${note.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors" title="Delete Note">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-sm mb-2">${escapeHTML(note.title)}</h4>
+                        <pre class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 whitespace-pre-wrap font-mono overflow-x-auto">${escapeHTML(note.content)}</pre>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-400">
+                        Saved ${escapeHTML(note.date)}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyNoteContent(id) {
+            const note = appState.notes.find(n => n.id === id);
+            if (!note) return;
+
+            // Use textarea + execCommand('copy') for reliable iframe clipboard support
+            const temp = document.createElement('textarea');
+            temp.value = note.content;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            showToast('Snippet copied to clipboard!');
+        }
+
+        function deleteNote(id) {
+            appState.notes = appState.notes.filter(n => n.id !== id);
+            saveState();
+            renderNotes();
+            showToast('Snippet removed from vault.');
+        }
+
+        // --- 9. DASHBOARD OVERVIEW SYNCHRONIZATION ---
+        function updateDashboardMetrics() {
+            // 1. GPA Stats
+            const gpaStats = calculateSGPA();
+            document.getElementById('dash-sgpa').textContent = gpaStats.sgpa;
+            document.getElementById('dash-credits').textContent = `${gpaStats.totalCredits} Total Credit Hours`;
+
+            // 2. Tasks Stats
+            const pending = appState.tasks.filter(t => !t.completed);
+            const highPri = pending.filter(t => t.priority === 'High');
+            document.getElementById('dash-pending-tasks').textContent = pending.length;
+            document.getElementById('dash-high-priority').textContent = `${highPri.length} High Priority`;
+
+            // 3. Pomodoro Stats
+            const workMins = parseInt(document.getElementById('custom-work-mins').value, 10) || 25;
+            document.getElementById('dash-sessions').textContent = appState.pomodoroSessions;
+            document.getElementById('dash-focus-mins').textContent = `${appState.pomodoroSessions * workMins} mins deep work`;
+
+            // 4. Notes Count
+            document.getElementById('dash-notes-count').textContent = appState.notes.length;
+
+            // 5. Upcoming Deadlines Preview (Top 3 pending)
+            const taskPreview = document.getElementById('dash-task-preview');
+            taskPreview.innerHTML = '';
+            const upcoming = pending.slice(0, 3);
+            if (upcoming.length === 0) {
+                taskPreview.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">All assignments caught up!</p>';
+            } else {
+                upcoming.forEach(t => {
+                    taskPreview.innerHTML += `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="min-w-0 pr-2">
+                                <p class="text-xs font-semibold text-slate-800 truncate">${escapeHTML(t.title)}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(t.course)} &bull; Due ${escapeHTML(t.due)}</p>
+                            </div>
+                            ${getPriorityBadgeHTML(t.priority)}
+                        </div>
+                    `;
+                });
+            }
+
+            // 6. Recent Notes Preview (Top 2)
+            const notesPreview = document.getElementById('dash-notes-preview');
+            notesPreview.innerHTML = '';
+            const recentNotes = appState.notes.slice(0, 2);
+            if (recentNotes.length === 0) {
+                notesPreview.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">No study snippets saved yet.</p>';
+            } else {
+                recentNotes.forEach(n => {
+                    notesPreview.innerHTML += `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-800 truncate">${escapeHTML(n.title)}</span>
+                                <span class="text-[10px] font-semibold bg-cobalt-100 text-cobalt-800 px-2 py-0.5 rounded">${escapeHTML(n.tag)}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-mono truncate">${escapeHTML(n.content)}</p>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function renderAll() {
+            renderGPACalculator();
+            renderTasks();
+            updatePomodoroDisplay();
+            renderNotes();
+            updateDashboardMetrics();
+        }
+
+        // --- 10. EVENT LISTENERS INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set formatted current date in header
+            const dateOptions = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('current-date-badge').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+            // Set default due date on task form to today
+            document.getElementById('task-due').valueAsDate = new Date();
+
+            // Load persisted data and render UI
+            loadState();
+            renderAll();
+
+            // Sidebar Navigation Clicks
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar-nav').classList.toggle('hidden');
+            });
+
+            // Reset Sample Data Button
+            document.getElementById('reset-demo-btn').addEventListener('click', () => resetToDefaultData(true));
+
+            // GPA Module: Add Course Button
+            document.getElementById('add-course-btn').addEventListener('click', addCourse);
+
+            // GPA Module: Delegated Input Listener for Real-Time SGPA Updates
+            document.getElementById('gpa-course-list').addEventListener('input', (e) => {
+                if (!e.target.classList.contains('gpa-input')) return;
+                const id = e.target.dataset.id;
+                const field = e.target.dataset.field;
+                const course = appState.courses.find(c => c.id === id);
+                if (course) {
+                    course[field] = field === 'credits' ? Math.max(1, parseInt(e.target.value, 10) || 1) : e.target.value;
+                    saveState();
+                    updateGPASummaryCard();
+                }
+            });
+
+            // Tasks Module: Add Task Form Submission
+            document.getElementById('task-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('task-title').value.trim();
+                const course = document.getElementById('task-course').value.trim().toUpperCase();
+                const priority = document.getElementById('task-priority').value;
+                const due = document.getElementById('task-due').value;
+
+                if (!title || !course || !due) return;
+
+                appState.tasks.unshift({
+                    id: 't_' + Date.now(),
+                    title,
+                    course,
+                    priority,
+                    due,
+                    completed: false
+                });
+
+                saveState();
+                renderTasks();
+                e.target.reset();
+                document.getElementById('task-due').valueAsDate = new Date();
+                showToast('Assignment added to tracker.');
+            });
+
+            // Tasks Module: Filter Buttons
+            document.getElementById('task-filters').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('task-filter-btn')) return;
+                appState.currentTaskFilter = e.target.dataset.filter;
+
+                document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                    if (btn === e.target) {
+                        btn.className = 'task-filter-btn active px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-cobalt-600 text-white';
+                    } else {
+                        btn.className = 'task-filter-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    }
+                });
+                renderTasks();
+            });
+
+            // Pomodoro Module Controls
+            document.getElementById('pomo-mode-work').addEventListener('click', () => switchPomodoroMode('work'));
+            document.getElementById('pomo-mode-break').addEventListener('click', () => switchPomodoroMode('break'));
+            document.getElementById('pomo-start-btn').addEventListener('click', startPomodoro);
+            document.getElementById('pomo-pause-btn').addEventListener('click', pausePomodoro);
+            document.getElementById('pomo-reset-btn').addEventListener('click', resetPomodoro);
+
+            document.getElementById('custom-work-mins').addEventListener('change', () => {
+                if (pomoState.mode === 'work' && !pomoState.isRunning) switchPomodoroMode('work');
+                updateDashboardMetrics();
+            });
+            document.getElementById('custom-break-mins').addEventListener('change', () => {
+                if (pomoState.mode === 'break' && !pomoState.isRunning) switchPomodoroMode('break');
+            });
+
+            // Notes Module: Save Note Form
+            document.getElementById('note-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('note-title').value.trim();
+                const tag = document.getElementById('note-tag').value.trim();
+                const content = document.getElementById('note-content').value.trim();
+
+                if (!title || !tag || !content) return;
+
+                const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                appState.notes.unshift({
+                    id: 'n_' + Date.now(),
+                    title,
+                    tag,
+                    content,
+                    date: today
+                });
+
+                saveState();
+                renderNotes();
+                e.target.reset();
+                showToast('Study snippet saved to vault.');
+            });
+
+            // Notes Module: Live Search Input
+            document.getElementById('note-search-input').addEventListener('input', (e) => {
+                appState.noteSearchQuery = e.target.value;
+                renderNotes();
+            });
+        });
+    </script>
+</body>
+</html>
